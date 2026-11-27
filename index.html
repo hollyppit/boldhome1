@@ -2,7 +2,8 @@
 <html lang="ko">
 <head>
 <meta charset="UTF-8" />
-<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#ffffff" />
 <title>볼드 · BOLD</title>
 <meta name="description" id="metaDescription" content="BOLD — 대담한 브랜드, 새로운 감각" />
 
@@ -45,17 +46,34 @@
   }
   .top-util a:hover { color: var(--accent); }
 
+  html { scroll-behavior: smooth; scroll-padding-top: 76px; }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  html.scroll-locked, html.scroll-locked body { overflow: hidden; }
+
+  /* 헤더는 고정(fixed) + 스페이서로 본문 위치 확보 → 콤팩트 전환 시 본문이 튀지 않음 */
   .header {
-    position: sticky; top:0; z-index: 40;
+    position: fixed; top:0; left:0; right:0; z-index: 40;
+    padding-top: env(safe-area-inset-top);
     background: var(--bg);
     border-bottom: 1px solid var(--line);
+    transition: transform .3s ease, box-shadow .3s ease;
   }
+  .header-spacer { height: var(--header-h, 190px); }
+  body.admin-mode .header { top: 40px; }
+  .header.is-hidden { transform: translateY(-110%); }
+  .header.is-compact { box-shadow: 0 6px 20px rgba(10,31,68,.08); }
+  .header.is-compact .top-util { display:none; }
   .header-inner {
     display:grid;
     grid-template-columns: 1fr auto 1fr;
     align-items:center;
     padding: 22px 28px;
+    transition: padding .3s ease;
   }
+  .header.is-compact .header-inner { padding: 10px 28px; }
+  .header.is-compact .logo { font-size: 24px; }
+  .header.is-compact .nav { display: none; }
+  .logo { transition: font-size .3s ease; }
   .header-left, .header-right {
     display:flex; align-items:center; gap: 18px;
   }
@@ -99,17 +117,44 @@
 
   /* ===== 사이드 드로어 ===== */
   .aside {
-    position:fixed; top:0; left:-360px; height:100vh; width:340px;
-    background: var(--fg); color:#fff; padding: 32px 28px;
-    transition: left .45s cubic-bezier(.6,.01,.05,1);
+    position:fixed; top:0; left:0; height:100vh; height:100dvh; width: min(340px, 86vw);
+    background: var(--fg); color:#fff;
+    padding: calc(28px + env(safe-area-inset-top)) 26px calc(24px + env(safe-area-inset-bottom));
+    transform: translateX(-105%); visibility: hidden;
+    transition: transform .45s cubic-bezier(.6,.01,.05,1), visibility 0s linear .45s;
     z-index:80; display:flex; flex-direction:column;
+    overflow-y: auto; overscroll-behavior: contain;
   }
-  .aside.open { left:0; }
+  .aside.open { transform: none; visibility: visible; transition: transform .45s cubic-bezier(.6,.01,.05,1); }
   .aside-logo { font-family:var(--display); font-weight:900; font-size:22px; letter-spacing:.25em; }
-  .aside-close { position:absolute; top:22px; right:22px; }
+  .aside-close {
+    position:absolute; top: calc(14px + env(safe-area-inset-top)); right:14px;
+    width:44px; height:44px; display:flex; align-items:center; justify-content:center;
+  }
   .aside-close svg { width:22px; height:22px; }
-  .aside nav { margin-top: 48px; display:flex; flex-direction:column; gap:22px; font-family:var(--display); font-size:18px; letter-spacing:.2em; text-transform:uppercase; }
-  .aside-footer { margin-top:auto; font-size:11px; opacity:.5; letter-spacing:.15em; }
+  .aside nav {
+    margin-top: 32px; display:flex; flex-direction:column;
+    font-family:var(--display); font-size:16px; letter-spacing:.08em; text-transform:uppercase;
+  }
+  .aside nav a {
+    display:block; padding: 14px 0; line-height:1.4;
+    border-bottom: 1px solid rgba(255,255,255,.12);
+    word-break: keep-all;
+  }
+  .aside nav a:active, .aside nav a:hover { color: var(--accent); }
+  .aside-actions { display:flex; flex-direction:column; gap:10px; margin-top: 28px; }
+  .aside-cta {
+    width:100%; min-height:48px; padding: 12px 16px;
+    background:#fff; color: var(--fg); border:1px solid #fff;
+    font-family: var(--display); font-weight:700; font-size:14px; letter-spacing:.12em;
+  }
+  .aside-cta.ghost { background:transparent; color:#fff; border-color: rgba(255,255,255,.45); }
+  .aside-util {
+    display:flex; gap: 8px 22px; flex-wrap:wrap; margin-top: 22px;
+    font-family: var(--display); font-size:12px; letter-spacing:.12em; opacity:.8;
+  }
+  .aside-util a { padding: 10px 0; }
+  .aside-footer { margin-top:auto; padding-top: 28px; font-size:11px; opacity:.5; letter-spacing:.15em; }
 
   .backdrop {
     position:fixed; inset:0; background: rgba(0,0,0,.5);
@@ -689,6 +734,50 @@
     font-family:var(--display); font-size:14px; letter-spacing:.1em;
   }
   .iq-pane .hidden { display:none; }
+  .iq-form { display:flex; flex-direction:column; gap:14px; }
+  .iq-form.hidden { display:none; }
+  .iq-spacer { flex:1; }
+  .iq-field.req > label::after { content:' *'; color: var(--accent); }
+  .iq-field input[aria-invalid="true"], .iq-field textarea[aria-invalid="true"] { border-color:#d23c3c; background:#fff6f6; }
+  .iq-err { margin:6px 0 0; font-size:12px; color:#c42b2b; line-height:1.5; }
+  .iq-pw-wrap { position:relative; }
+  .iq-pw-wrap input { padding-right: 64px; }
+  .iq-pw-toggle {
+    position:absolute; right:4px; top:50%; transform:translateY(-50%);
+    min-width:52px; height:36px; padding:0 10px; font-size:12px; color: var(--muted);
+    border-radius:4px;
+  }
+  .iq-pw-toggle:hover { color: var(--fg); background:#eef0f5; }
+  .iq-success-title { font-size:16px; font-weight:700; margin-bottom:6px; }
+  .iq-success p { margin: 0 0 10px; }
+  .iq-success .iq-ref { display:block; text-align:center; font-size:26px; font-weight:900; padding:14px 10px; margin: 4px 0 14px; }
+  .iq-success .iq-ref small { display:block; font-size:11px; letter-spacing:.2em; opacity:.7; margin-bottom:4px; font-weight:400; }
+  .iq-success-actions { display:flex; gap:10px; flex-wrap:wrap; }
+  .iq-success-actions .iq-btn { flex:1; min-width: 140px; }
+  .iq-success { margin-bottom: 18px; }
+
+  /* ===== 모바일: 모달을 하단 시트(전체 화면)로, 입력은 16px(아이폰 확대 방지), 버튼은 엄지 크기 ===== */
+  @media (max-width: 600px) {
+    .iq-backdrop, .iem-backdrop { padding: 0; align-items: flex-end; }
+    .iq-panel, .iem-panel {
+      max-width: none; border-radius: 14px 14px 0 0;
+      max-height: calc(100dvh - 24px - env(safe-area-inset-top));
+      padding-bottom: env(safe-area-inset-bottom);
+    }
+    .iq-tab { font-size: 12px; letter-spacing: .06em; padding: 16px 8px; }
+    .iq-close { width: 52px; font-size: 20px; }
+    .iq-pane { padding: 16px 16px 4px; }
+    .iq-field input, .iq-field textarea,
+    .iem-field input, .iem-field textarea { font-size: 16px; padding: 12px; }
+    .iq-field textarea { min-height: 140px; }
+    .iq-actions { position: sticky; bottom: 0; background:#fff; margin: 0 -16px; padding: 10px 16px 14px; border-top:1px solid #eef0f5; }
+    .iq-btn, .iem-btn { min-height: 48px; font-size: 13px; }
+    .iq-actions .iq-btn-primary { flex: 1.6; }
+    .iq-actions .iq-spacer { display:none; }
+    .iq-actions .iq-btn { flex: 1; }
+    .iq-help { font-size: 13px; }
+    .iem-toast { top: calc(14px + env(safe-area-inset-top)); bottom: auto; max-width: calc(100% - 32px); text-align:center; }
+  }
 
   /* ===== 반응형 ===== */
   @media (max-width: 900px) {
@@ -702,9 +791,25 @@
     .block-subtitle { margin-left:0; }
     .image-text { grid-template-columns: 1fr; gap:30px; }
     .footer-top { grid-template-columns: 1fr 1fr; }
-    .header-inner { padding: 16px 18px; }
-    .logo { font-size:24px; }
-    .top-util { padding: 8px 18px; font-size:10px; gap:12px; }
+  }
+
+  /* ===== 모바일 헤더: 한 줄(≈56px) + 메뉴는 드로어로 ===== */
+  @media (max-width: 900px) {
+    .top-util, .nav, .hide-mobile { display:none !important; }
+    .header-inner,
+    .header.is-compact .header-inner { padding: 6px 8px; }
+    .header-left, .header-right { gap: 4px; }
+    .logo, .header.is-compact .logo { font-size: 22px; letter-spacing: .18em; }
+    .logo img { max-height: 32px; }
+    .icon-btn { width:44px; height:44px; }
+    html { scroll-padding-top: 64px; }
+  }
+  @media (max-width: 600px) {
+    .footer-top { grid-template-columns: 1fr; gap: 28px; }
+    footer { padding: 50px 20px calc(30px + env(safe-area-inset-bottom)); }
+    .footer-top ul a { display:inline-block; padding: 6px 0; }
+    .hero-slideshow .slide-arrow { width:40px; height:40px; }
+    .btn-bold { padding: 16px 32px; }
   }
 
   /* 스크롤 리빌 */
@@ -740,6 +845,43 @@
 </head>
 <body>
 
+<!-- 관리자 모드 상단 바 (body.admin-mode일 때만 표시) -->
+<div class="admin-bar" id="adminBar">
+  <span data-i18n-html="admin_bar">🔧 <b>관리자 모드</b> · 섹션 우측 상단 ✎ 버튼으로 편집하세요</span>
+  <a href="admin.html" target="_blank" data-i18n="admin_advanced">고급 편집(슬라이드·아이템·설정)</a>
+  <button id="btnExitAdmin" class="admin-exit" data-i18n="admin_exit_btn">종료</button>
+</div>
+
+<!-- 헤더 -->
+<header class="header" id="siteHeader">
+  <div class="top-util">
+    <a href="#" id="btnLangToggle" class="js-lang-toggle" data-i18n="lang_toggle" title="Switch language">🌐 ENGLISH</a>
+    <a href="#" id="btnAdminToggle" class="js-admin-label">관리자</a>
+    <a href="#" data-open-inquiry="lookup" data-i18n="my_inquiry">내 문의 확인</a>
+    <a href="#contact" data-i18n="contact">CONTACT</a>
+  </div>
+  <div class="header-inner">
+    <div class="header-left">
+      <button class="icon-btn" id="btnOpenAside" aria-label="메뉴 열기" aria-controls="aside" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
+      </button>
+    </div>
+    <a class="logo" href="#top" id="siteLogo">BOLD</a>
+    <div class="header-right">
+      <a href="#about" class="icon-btn hide-mobile" aria-label="About">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
+      </a>
+      <button type="button" class="icon-btn" data-open-inquiry="write" aria-label="문의하기">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16v12H4z"/><path d="M4 6l8 7 8-7"/></svg>
+      </button>
+    </div>
+  </div>
+  <nav class="nav" id="mainNav">
+    <!-- 섹션에 맞춰 동적으로 채워짐 -->
+  </nav>
+</header>
+<div class="header-spacer" id="headerSpacer" aria-hidden="true"></div>
+
 <!-- 샘플 모드 배너 (DB 비었을 때만 on 클래스 추가됨) -->
 <div class="sample-banner" id="sampleBanner">
   <span data-i18n-html="sample_banner">📦 <b>샘플 콘텐츠</b>가 표시되고 있습니다 — Supabase에 실제 섹션이 없어요.</span>
@@ -748,55 +890,23 @@
   <a href="https://github.com/hollyppit/boldhome1/blob/main/sample-data.sql" target="_blank" class="sample-cta sample-cta-ghost" data-i18n="sample_alt">sample-data.sql을 Supabase SQL Editor에서 1회 실행</a>
 </div>
 
-<!-- 관리자 모드 상단 바 (body.admin-mode일 때만 표시) -->
-<div class="admin-bar" id="adminBar">
-  <span data-i18n-html="admin_bar">🔧 <b>관리자 모드</b> · 섹션 우측 상단 ✎ 버튼으로 편집하세요</span>
-  <a href="admin.html" target="_blank" data-i18n="admin_advanced">고급 편집(슬라이드·아이템·설정)</a>
-  <button id="btnExitAdmin" class="admin-exit" data-i18n="admin_exit_btn">종료</button>
-</div>
-
-<!-- 상단 유틸 -->
-<div class="top-util">
-  <a href="#" id="btnLangToggle" data-i18n="lang_toggle" title="Switch language">🌐 ENGLISH</a>
-  <a href="#" id="btnAdminToggle" data-i18n="admin">관리자</a>
-  <a href="#" data-open-inquiry="lookup" data-i18n="my_inquiry">내 문의 확인</a>
-  <a href="#contact" data-i18n="contact">CONTACT</a>
-</div>
-
-<!-- 헤더 -->
-<header class="header">
-  <div class="header-inner">
-    <div class="header-left">
-      <button class="icon-btn" id="btnOpenAside" aria-label="메뉴 열기">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18M3 12h18M3 18h18"/></svg>
-      </button>
-      <button class="icon-btn" id="btnSearch" aria-label="검색">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/></svg>
-      </button>
-    </div>
-    <a class="logo" href="#top" id="siteLogo">BOLD</a>
-    <div class="header-right">
-      <a href="#about" class="icon-btn" aria-label="About">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="12" cy="12" r="9"/><path d="M12 8v4M12 16h.01"/></svg>
-      </a>
-      <a href="#contact" class="icon-btn" aria-label="Contact">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M4 6h16v12H4z"/><path d="M4 6l8 7 8-7"/></svg>
-      </a>
-    </div>
-  </div>
-  <nav class="nav" id="mainNav">
-    <!-- 섹션에 맞춰 동적으로 채워짐 -->
-  </nav>
-</header>
 
 <!-- 사이드 드로어 -->
 <div class="backdrop" id="backdrop"></div>
-<aside class="aside" id="aside">
+<aside class="aside" id="aside" aria-hidden="true">
   <button class="aside-close" id="btnCloseAside" aria-label="닫기">
     <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 5l14 14M19 5L5 19"/></svg>
   </button>
   <div class="aside-logo" id="asideLogo">BOLD</div>
   <nav id="asideNav"></nav>
+  <div class="aside-actions">
+    <button type="button" class="aside-cta" data-open-inquiry="write" data-i18n="inquiry_btn">문의하기</button>
+    <button type="button" class="aside-cta ghost" data-open-inquiry="lookup" data-i18n="my_inquiry">내 문의 확인</button>
+  </div>
+  <div class="aside-util">
+    <a href="#" class="js-lang-toggle" data-i18n="lang_toggle">🌐 ENGLISH</a>
+    <a href="#" class="js-admin-proxy js-admin-label">관리자</a>
+  </div>
   <div class="aside-footer" id="asideFooter">© BOLD</div>
 </aside>
 
@@ -870,39 +980,45 @@
         보내신 문의는 <b>비밀글</b>로 등록되어 관리자만 확인합니다.
         등록 후 발급되는 <b>문의 번호</b>와 직접 설정하신 <b>비밀번호</b>로 본인 글을 다시 조회·수정·삭제하실 수 있습니다.
       </p>
-      <div class="iq-field"><label data-i18n="iq_label_title">제목</label><input id="iqTitle" maxlength="120" data-i18n-ph="iq_ph_title" placeholder="문의 제목" /></div>
-      <div class="iq-field"><label data-i18n="iq_label_body">내용</label><textarea id="iqBody" data-i18n-ph="iq_ph_body" placeholder="문의 내용을 자유롭게 적어주세요."></textarea></div>
-      <div class="iq-field"><label data-i18n="iq_label_contact">연락처 (이메일·전화 등, 선택)</label><input id="iqContact" maxlength="120" data-i18n-ph="iq_ph_contact" placeholder="회신 받으실 이메일 또는 전화" /></div>
-      <div class="iq-field"><label data-i18n="iq_label_pw">수정용 비밀번호 (4자 이상)</label><input id="iqPw" type="password" minlength="4" data-i18n-ph="iq_ph_pw" placeholder="본인 글 확인·수정에 사용됩니다" /></div>
-      <div class="iq-actions">
-        <button class="iq-btn" type="button" id="iqCancelWrite" data-i18n="iq_close">닫기</button>
-        <div style="flex:1"></div>
-        <button class="iq-btn iq-btn-primary" type="button" id="iqSubmit" data-i18n="iq_submit">등록</button>
-      </div>
-      <div class="iq-success hidden" id="iqSuccess"></div>
+      <form id="iqWriteForm" class="iq-form" novalidate>
+        <div class="iq-field req"><label for="iqTitle" data-i18n="iq_label_title">제목</label><input id="iqTitle" name="title" maxlength="120" required autocomplete="off" enterkeyhint="next" data-i18n-ph="iq_ph_title" placeholder="문의 제목" /></div>
+        <div class="iq-field req"><label for="iqBody" data-i18n="iq_label_body">내용</label><textarea id="iqBody" name="body" required data-i18n-ph="iq_ph_body" placeholder="문의 내용을 자유롭게 적어주세요."></textarea></div>
+        <div class="iq-field"><label for="iqContact" data-i18n="iq_label_contact">연락처 (이메일·전화 등, 선택)</label><input id="iqContact" name="contact" maxlength="120" autocomplete="email" enterkeyhint="next" data-i18n-ph="iq_ph_contact" placeholder="회신 받으실 이메일 또는 전화" /></div>
+        <div class="iq-field req"><label for="iqPw" data-i18n="iq_label_pw">수정용 비밀번호 (4자 이상)</label>
+          <div class="iq-pw-wrap"><input id="iqPw" name="edit-password" type="password" minlength="4" required autocomplete="new-password" enterkeyhint="send" data-i18n-ph="iq_ph_pw" placeholder="본인 글 확인·수정에 사용됩니다" /><button type="button" class="iq-pw-toggle" data-pw-toggle="iqPw" data-i18n="iq_pw_show">보기</button></div>
+        </div>
+        <div class="iq-actions">
+          <button class="iq-btn" type="button" id="iqCancelWrite" data-i18n="iq_close">닫기</button>
+          <div class="iq-spacer"></div>
+          <button class="iq-btn iq-btn-primary" type="submit" id="iqSubmit" data-i18n="iq_submit">등록</button>
+        </div>
+      </form>
+      <div class="iq-success hidden" id="iqSuccess" role="status"></div>
     </div>
 
     <!-- 조회/수정 -->
     <div class="iq-pane hidden" data-iq-pane="lookup">
-      <div id="iqLookupForm">
+      <form id="iqLookupForm" class="iq-form" novalidate>
         <p class="iq-help" data-i18n="iq_lookup_help">문의 번호와 본인이 설정한 비밀번호를 입력하세요.</p>
-        <div class="iq-field"><label data-i18n="iq_lookup_id">문의 번호</label><input id="iqLkId" type="number" min="1" data-i18n-ph="iq_lookup_id_ph" placeholder="등록 시 발급받은 번호" /></div>
-        <div class="iq-field"><label data-i18n="iq_lookup_pw">비밀번호</label><input id="iqLkPw" type="password" /></div>
+        <div class="iq-field req"><label for="iqLkId" data-i18n="iq_lookup_id">문의 번호</label><input id="iqLkId" name="inquiry-id" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" enterkeyhint="next" required data-i18n-ph="iq_lookup_id_ph" placeholder="등록 시 발급받은 번호" /></div>
+        <div class="iq-field req"><label for="iqLkPw" data-i18n="iq_lookup_pw">비밀번호</label>
+          <div class="iq-pw-wrap"><input id="iqLkPw" name="edit-password" type="password" required autocomplete="current-password" enterkeyhint="go" /><button type="button" class="iq-pw-toggle" data-pw-toggle="iqLkPw" data-i18n="iq_pw_show">보기</button></div>
+        </div>
         <div class="iq-actions">
           <button class="iq-btn" type="button" id="iqCancelLookup" data-i18n="iq_close">닫기</button>
-          <div style="flex:1"></div>
-          <button class="iq-btn iq-btn-primary" type="button" id="iqLookupBtn" data-i18n="iq_lookup">조회</button>
+          <div class="iq-spacer"></div>
+          <button class="iq-btn iq-btn-primary" type="submit" id="iqLookupBtn" data-i18n="iq_lookup">조회</button>
         </div>
-      </div>
+      </form>
 
       <div id="iqEditForm" class="hidden">
-        <div class="iq-field"><label data-i18n="iq_label_title">제목</label><input id="iqEdTitle" /></div>
-        <div class="iq-field"><label data-i18n="iq_label_body">내용</label><textarea id="iqEdBody"></textarea></div>
-        <div class="iq-field"><label data-i18n="iq_label_contact">연락처</label><input id="iqEdContact" /></div>
+        <div class="iq-field req"><label for="iqEdTitle" data-i18n="iq_label_title">제목</label><input id="iqEdTitle" maxlength="120" required autocomplete="off" /></div>
+        <div class="iq-field req"><label for="iqEdBody" data-i18n="iq_label_body">내용</label><textarea id="iqEdBody" required></textarea></div>
+        <div class="iq-field"><label for="iqEdContact" data-i18n="iq_label_contact">연락처</label><input id="iqEdContact" maxlength="120" autocomplete="email" /></div>
         <div class="iq-meta" id="iqEdMeta"></div>
         <div class="iq-actions">
           <button class="iq-btn iq-btn-danger" type="button" id="iqEdDelete" data-i18n="iq_delete">삭제</button>
-          <div style="flex:1"></div>
+          <div class="iq-spacer"></div>
           <button class="iq-btn" type="button" id="iqEdBack" data-i18n="iq_back">뒤로</button>
           <button class="iq-btn iq-btn-primary" type="button" id="iqEdSave" data-i18n="iq_save">저장</button>
         </div>
@@ -976,6 +1092,21 @@
       iq_ph_pw: '본인 글 확인·수정에 사용됩니다',
       iq_close: '닫기',
       iq_submit: '등록',
+      iq_pw_show: '보기',
+      iq_pw_hide: '숨기기',
+      iq_err_title: '제목을 입력해 주세요',
+      iq_err_body: '내용을 입력해 주세요',
+      iq_err_pw: '비밀번호를 4자 이상 입력해 주세요',
+      iq_err_id: '문의 번호(숫자)를 입력해 주세요',
+      iq_err_lkpw: '비밀번호를 입력해 주세요',
+      iq_err_mismatch: '문의 번호 또는 비밀번호가 일치하지 않습니다',
+      iq_sending: '처리 중…',
+      iq_done_title: '문의가 등록되었습니다',
+      iq_done_desc: '아래 문의 번호와 입력하신 비밀번호로 언제든 내 문의를 확인·수정할 수 있어요. 화면을 캡처해 두시면 편해요.',
+      iq_done_no: '문의 번호',
+      iq_copy: '번호 복사',
+      iq_copied: '복사되었습니다',
+      iq_go_lookup: '내 문의 확인하기',
       iq_lookup_help: '문의 번호와 본인이 설정한 비밀번호를 입력하세요.',
       iq_lookup_id: '문의 번호',
       iq_lookup_pw: '비밀번호',
@@ -1052,6 +1183,21 @@
       iq_ph_pw: 'Used to view and edit your post',
       iq_close: 'Close',
       iq_submit: 'Submit',
+      iq_pw_show: 'Show',
+      iq_pw_hide: 'Hide',
+      iq_err_title: 'Please enter a title',
+      iq_err_body: 'Please enter your message',
+      iq_err_pw: 'Password must be at least 4 characters',
+      iq_err_id: 'Please enter your inquiry number',
+      iq_err_lkpw: 'Please enter your password',
+      iq_err_mismatch: 'Inquiry number or password does not match',
+      iq_sending: 'Working…',
+      iq_done_title: 'Your inquiry has been submitted',
+      iq_done_desc: 'Use the inquiry number below and your password to view or edit it anytime. A screenshot may help you remember.',
+      iq_done_no: 'Inquiry no.',
+      iq_copy: 'Copy number',
+      iq_copied: 'Copied',
+      iq_go_lookup: 'View my inquiry',
       iq_lookup_help: 'Enter your inquiry number and the password you set.',
       iq_lookup_id: 'Inquiry No.',
       iq_lookup_pw: 'Password',
@@ -1097,9 +1243,68 @@
   // ================== 사이드 드로어 ==================
   const aside = document.getElementById('aside');
   const backdrop = document.getElementById('backdrop');
-  document.getElementById('btnOpenAside').onclick = () => { aside.classList.add('open'); backdrop.classList.add('on'); };
-  document.getElementById('btnCloseAside').onclick = () => { aside.classList.remove('open'); backdrop.classList.remove('on'); };
-  backdrop.onclick = () => { aside.classList.remove('open'); backdrop.classList.remove('on'); };
+  const btnOpenAside = document.getElementById('btnOpenAside');
+  function openAside() {
+    aside.classList.add('open'); backdrop.classList.add('on');
+    aside.setAttribute('aria-hidden', 'false');
+    btnOpenAside.setAttribute('aria-expanded', 'true');
+    lockScroll(true);
+  }
+  function closeAside() {
+    if (!aside.classList.contains('open')) return;
+    aside.classList.remove('open'); backdrop.classList.remove('on');
+    aside.setAttribute('aria-hidden', 'true');
+    btnOpenAside.setAttribute('aria-expanded', 'false');
+    lockScroll(false);
+  }
+  btnOpenAside.onclick = openAside;
+  document.getElementById('btnCloseAside').onclick = closeAside;
+  backdrop.onclick = closeAside;
+  // 드로어 안의 메뉴/버튼을 누르면 드로어 자동 닫힘
+  aside.addEventListener('click', (e) => {
+    if (e.target.closest('a[href^="#"]:not(.js-lang-toggle):not(.js-admin-proxy), [data-open-inquiry]')) closeAside();
+  });
+  document.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAside(); });
+
+  // 배경 스크롤 잠금 (드로어·모달 공용, 중첩 호출 카운트)
+  let scrollLocks = 0;
+  function lockScroll(on) {
+    scrollLocks = Math.max(0, scrollLocks + (on ? 1 : -1));
+    document.documentElement.classList.toggle('scroll-locked', scrollLocks > 0);
+  }
+
+  // ================== 스크롤 반응형 헤더 ==================
+  // 맨 위: 전체 헤더 / 내려가면: 콤팩트 + 아래로 스크롤 시 숨김, 위로 스크롤 시 다시 표시
+  (function initSmartHeader() {
+    const header = document.getElementById('siteHeader');
+    if (!header) return;
+    let lastY = window.scrollY;
+    const update = () => {
+      const y = Math.max(0, window.scrollY);
+      const dy = y - lastY;
+      header.classList.toggle('is-compact', y > 80);
+      if (aside.classList.contains('open') || document.documentElement.classList.contains('scroll-locked')) { lastY = y; return; }
+      if (y < 120) header.classList.remove('is-hidden');
+      else if (dy > 6) header.classList.add('is-hidden');
+      else if (dy < -6) header.classList.remove('is-hidden');
+      if (Math.abs(dy) > 6) lastY = y;
+    };
+    window.addEventListener('scroll', update, { passive: true });
+    // 키보드 포커스가 헤더 안으로 들어오면 숨겨진 헤더를 다시 보여줌
+    header.addEventListener('focusin', () => header.classList.remove('is-hidden'));
+    // 스페이서 높이 = 펼쳐진(콤팩트 아님) 상태의 헤더 높이
+    const spacerRoot = document.documentElement;
+    const measure = () => {
+      const wasCompact = header.classList.contains('is-compact');
+      if (wasCompact) header.classList.remove('is-compact');
+      spacerRoot.style.setProperty('--header-h', header.offsetHeight + 'px');
+      if (wasCompact) header.classList.add('is-compact');
+    };
+    if ('ResizeObserver' in window) new ResizeObserver(measure).observe(header);
+    window.addEventListener('resize', measure);
+    measure();
+    update();
+  })();
 
   // ================== 데이터 가져오기 ==================
   async function fetchSettings() {
@@ -1660,6 +1865,13 @@
       // 마우스 올리면 일시정지
       root.addEventListener('mouseenter', () => clearInterval(timer));
       root.addEventListener('mouseleave', () => start());
+      // 모바일: 좌우 스와이프로 넘기기
+      let sx = 0, sy = 0;
+      root.addEventListener('touchstart', (e) => { sx = e.touches[0].clientX; sy = e.touches[0].clientY; }, { passive: true });
+      root.addEventListener('touchend', (e) => {
+        const dx = e.changedTouches[0].clientX - sx, dy = e.changedTouches[0].clientY - sy;
+        if (Math.abs(dx) > 40 && Math.abs(dx) > Math.abs(dy)) { go(idx + (dx < 0 ? 1 : -1)); reset(); }
+      }, { passive: true });
       start();
     });
   }
@@ -1689,8 +1901,7 @@
       el.placeholder = t(el.dataset.i18nPh);
     });
     // 2) 관리자 토글 버튼 라벨은 모드 상태에 따라 다름
-    const adminLink = $('#btnAdminToggle');
-    if (adminLink) adminLink.textContent = document.body.classList.contains('admin-mode') ? t('admin_exit') : t('admin');
+    syncAdminLabels();
   }
 
   function rerenderAll() {
@@ -1746,9 +1957,19 @@
     localStorage.setItem(LANG_KEY, CURRENT_LANG);
     rerenderAll();
   }
-  document.getElementById('btnLangToggle')?.addEventListener('click', (e) => {
+  document.querySelectorAll('.js-lang-toggle').forEach(el => el.addEventListener('click', (e) => {
     e.preventDefault();
+    closeAside();
     setLang(CURRENT_LANG === 'en' ? 'ko' : 'en');
+  }));
+  function syncAdminLabels() {
+    const on = document.body.classList.contains('admin-mode');
+    document.querySelectorAll('.js-admin-label').forEach(el => el.textContent = on ? t('admin_exit') : t('admin'));
+  }
+  document.querySelector('.js-admin-proxy')?.addEventListener('click', (e) => {
+    e.preventDefault();
+    closeAside();
+    document.getElementById('btnAdminToggle')?.click();
   });
 
   try {
@@ -1795,7 +2016,7 @@
     // 세션 유지: 직전에 로그인했으면 바로 켬
     if (sessionStorage.getItem(AUTH_KEY) === '1') {
       document.body.classList.add('admin-mode');
-      btnToggle.textContent = t('admin_exit');
+      syncAdminLabels();
     }
 
     // 모달 이벤트
@@ -1829,12 +2050,12 @@
       return;
     }
     document.body.classList.add('admin-mode');
-    $('#btnAdminToggle').textContent = t('admin_exit');
+    syncAdminLabels();
   }
 
   function exitAdminMode() {
     document.body.classList.remove('admin-mode');
-    $('#btnAdminToggle').textContent = t('admin');
+    syncAdminLabels();
     closeIem();
   }
 
@@ -2161,25 +2382,126 @@
   function initInquiryModal() {
     const backdrop = $('#iqBackdrop');
     if (!backdrop) return;
+    const panel = backdrop.querySelector('.iq-panel');
     const panes = {
       write: backdrop.querySelector('[data-iq-pane="write"]'),
       lookup: backdrop.querySelector('[data-iq-pane="lookup"]'),
     };
     const tabs = backdrop.querySelectorAll('.iq-tab');
+    const isTouch = window.matchMedia('(pointer: coarse)').matches;
+    let lastFocus = null;
 
-    function openIq(tab='write') { backdrop.classList.add('open'); switchTab(tab); }
+    function openIq(tab='write') {
+      if (!backdrop.classList.contains('open')) {
+        lastFocus = document.activeElement;
+        backdrop.classList.add('open');
+        lockScroll(true);
+      }
+      switchTab(tab);
+    }
     function closeIq() {
+      if (!backdrop.classList.contains('open')) return;
       backdrop.classList.remove('open');
-      resetWriteForm();
+      lockScroll(false);
+      // 작성 중인 글은 실수로 닫아도 보존 (등록 완료 상태일 때만 초기화)
+      if (!$('#iqSuccess').classList.contains('hidden')) resetWriteForm();
+      // 조회 화면은 비밀번호가 담겨 있으므로 닫을 때 항상 초기화
       resetLookupForm();
+      lastFocus?.focus?.({ preventScroll: true });
+    }
+    function focusFirst(pane) {
+      // 터치 기기에서는 자동 포커스로 키보드가 갑자기 올라오지 않도록 생략
+      if (isTouch) return;
+      const el = pane.querySelector('input:not([type=hidden]), textarea');
+      setTimeout(() => el?.focus(), 30);
     }
     function switchTab(name) {
-      tabs.forEach(t => t.classList.toggle('active', t.dataset.iqTab === name));
+      tabs.forEach(t => {
+        const on = t.dataset.iqTab === name;
+        t.classList.toggle('active', on);
+        t.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
       Object.entries(panes).forEach(([k, el]) => el.classList.toggle('hidden', k !== name));
+      panel.scrollTop = 0;
+      focusFirst(panes[name]);
     }
+
+    // ── 필드 오류 표시 (입력란 아래 문구 + 빨간 테두리 + 해당 칸으로 이동)
+    function setFieldError(input, msg) {
+      const field = input.closest('.iq-field');
+      let err = field.querySelector('.iq-err');
+      if (!err) {
+        err = document.createElement('p');
+        err.className = 'iq-err';
+        err.id = input.id + 'Err';
+        err.setAttribute('role', 'alert');
+        field.appendChild(err);
+      }
+      err.textContent = msg;
+      input.setAttribute('aria-invalid', 'true');
+      input.setAttribute('aria-describedby', err.id);
+    }
+    function clearFieldError(input) {
+      const field = input.closest('.iq-field');
+      field?.querySelector('.iq-err')?.remove();
+      input.removeAttribute('aria-invalid');
+      input.removeAttribute('aria-describedby');
+    }
+    function failOn(input, msg) {
+      setFieldError(input, msg);
+      input.focus();
+      input.scrollIntoView({ block: 'center', behavior: 'smooth' });
+      return false;
+    }
+    backdrop.addEventListener('input', (e) => {
+      if (e.target.matches('input, textarea') && e.target.hasAttribute('aria-invalid')) clearFieldError(e.target);
+    });
+    function clearAllErrors(root) { root.querySelectorAll('[aria-invalid]').forEach(clearFieldError); }
+
+    // ── Enter: 다음 칸으로 이동, 마지막 칸이면 제출
+    backdrop.addEventListener('keydown', (e) => {
+      if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT') return;
+      const form = e.target.form;
+      if (!form) return;
+      const fields = [...form.querySelectorAll('input, textarea')].filter(el => el.offsetParent !== null);
+      const next = fields[fields.indexOf(e.target) + 1];
+      if (next) { e.preventDefault(); next.focus(); }
+    });
+
+    // ── 비밀번호 보기/숨기기
+    backdrop.addEventListener('click', (e) => {
+      const btn = e.target.closest('[data-pw-toggle]');
+      if (!btn) return;
+      const input = document.getElementById(btn.dataset.pwToggle);
+      const show = input.type === 'password';
+      input.type = show ? 'text' : 'password';
+      btn.dataset.i18n = show ? 'iq_pw_hide' : 'iq_pw_show';
+      btn.textContent = t(btn.dataset.i18n);
+      btn.setAttribute('aria-pressed', show ? 'true' : 'false');
+    });
+    function resetPwToggles(root) {
+      root.querySelectorAll('[data-pw-toggle]').forEach(btn => {
+        const input = document.getElementById(btn.dataset.pwToggle);
+        if (input) input.type = 'password';
+        btn.dataset.i18n = 'iq_pw_show';
+        btn.textContent = t('iq_pw_show');
+        btn.setAttribute('aria-pressed', 'false');
+      });
+    }
+
+    function setBusy(btn, busy) {
+      btn.disabled = busy;
+      if (busy) { btn.dataset.label = btn.textContent; btn.textContent = t('iq_sending'); }
+      else if (btn.dataset.label) { btn.textContent = btn.dataset.label; delete btn.dataset.label; }
+    }
+
     function resetWriteForm() {
       ['#iqTitle','#iqBody','#iqContact','#iqPw'].forEach(id => { const el = $(id); if (el) el.value = ''; });
       const ok = $('#iqSuccess'); ok.classList.add('hidden'); ok.innerHTML = '';
+      $('#iqWriteForm').classList.remove('hidden');
+      panes.write.querySelector('.iq-help')?.classList.remove('hidden');
+      clearAllErrors(panes.write);
+      resetPwToggles(panes.write);
     }
     function resetLookupForm() {
       ['#iqLkId','#iqLkPw','#iqEdTitle','#iqEdBody','#iqEdContact'].forEach(id => { const el = $(id); if (el) el.value = ''; });
@@ -2188,9 +2510,11 @@
       $('#iqEdMeta').textContent = '';
       $('#iqEditForm').dataset.id = '';
       $('#iqEditForm').dataset.pw = '';
+      clearAllErrors(panes.lookup);
+      resetPwToggles(panes.lookup);
     }
 
-    // 컨택트 섹션 버튼 + 푸터 ADMIN 옆에 둔 것 등에서 호출
+    // 헤더·드로어·컨택트 섹션·게시판 등에서 호출
     document.body.addEventListener('click', (e) => {
       const trigger = e.target.closest('[data-open-inquiry]');
       if (trigger) {
@@ -2199,8 +2523,9 @@
         openIq(tab);
         const prefillId = trigger.dataset.iqPrefillId;
         if (prefillId && tab === 'lookup') {
+          resetLookupForm();
           const idEl = $('#iqLkId'); if (idEl) idEl.value = prefillId;
-          setTimeout(() => $('#iqLkPw')?.focus(), 50);
+          setTimeout(() => $('#iqLkPw')?.focus(), 60);
         }
       }
     });
@@ -2214,78 +2539,111 @@
     });
 
     // ── 작성: 등록
-    $('#iqSubmit').onclick = async () => {
-      if (!useSupabase) return iemToast('Supabase 미설정', 'err');
-      const title   = $('#iqTitle').value.trim();
-      const body    = $('#iqBody').value.trim();
+    $('#iqWriteForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAllErrors(panes.write);
+      const titleEl = $('#iqTitle'), bodyEl = $('#iqBody'), pwEl = $('#iqPw');
+      const title   = titleEl.value.trim();
+      const body    = bodyEl.value.trim();
       const contact = $('#iqContact').value.trim();
-      const pw      = $('#iqPw').value;
-      if (!title)        return iemToast('제목을 입력해 주세요', 'err');
-      if (!body)         return iemToast('내용을 입력해 주세요', 'err');
-      if (!pw || pw.length < 4) return iemToast('비밀번호는 4자 이상', 'err');
-      const btn = $('#iqSubmit'); btn.disabled = true;
+      const pw      = pwEl.value;
+      if (!title)               return failOn(titleEl, t('iq_err_title'));
+      if (!body)                return failOn(bodyEl, t('iq_err_body'));
+      if (!pw || pw.length < 4) return failOn(pwEl, t('iq_err_pw'));
+      if (!useSupabase) return iemToast('Supabase 미설정', 'err');
+      const btn = $('#iqSubmit'); setBusy(btn, true);
       try {
         const { data, error } = await supabase.rpc('submit_inquiry', {
           p_title: title, p_body: body, p_contact: contact || null, p_edit_pw: pw
         });
         if (error) throw error;
         const newId = data;
-        $('#iqSuccess').innerHTML =
-          `<div><b>등록 완료!</b> 아래 문의 번호와 본인이 입력한 비밀번호를 꼭 기억해 주세요.</div>
-           <div>본인 글 조회·수정·삭제는 상단 탭의 "내 문의 확인 / 수정"에서 가능합니다.</div>
-           <div class="iq-ref">문의 번호 #${newId}</div>`;
-        $('#iqSuccess').classList.remove('hidden');
+        $('#iqSuccess').innerHTML = `
+          <div class="iq-success-title">✓ ${escape(t('iq_done_title'))}</div>
+          <p>${escape(t('iq_done_desc'))}</p>
+          <div class="iq-ref"><small>${escape(t('iq_done_no'))}</small>#${escape(String(newId))}</div>
+          <div class="iq-success-actions">
+            <button type="button" class="iq-btn" data-iq-copy="${escape(String(newId))}">${escape(t('iq_copy'))}</button>
+            <button type="button" class="iq-btn iq-btn-primary" data-open-inquiry="lookup" data-iq-prefill-id="${escape(String(newId))}">${escape(t('iq_go_lookup'))}</button>
+          </div>`;
         ['#iqTitle','#iqBody','#iqContact','#iqPw'].forEach(id => $(id).value = '');
+        $('#iqWriteForm').classList.add('hidden');
+        panes.write.querySelector('.iq-help')?.classList.add('hidden');
+        $('#iqSuccess').classList.remove('hidden');
+        panel.scrollTop = 0;
+        loadInquiryBoard();
       } catch (err) {
         iemToast('등록 실패: ' + (err.message || err), 'err');
       } finally {
-        btn.disabled = false;
+        setBusy(btn, false);
       }
-    };
+    });
+    // 등록 완료 화면: 번호 복사
+    $('#iqSuccess').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-iq-copy]');
+      if (!b) return;
+      try { await navigator.clipboard.writeText(b.dataset.iqCopy); iemToast(t('iq_copied')); }
+      catch { iemToast('#' + b.dataset.iqCopy); }
+    });
+    // 완료 화면에서 '내 문의 확인하기'로 넘어가면 작성 탭은 새 글 상태로
+    $('#iqSuccess').addEventListener('click', (e) => {
+      if (e.target.closest('[data-open-inquiry]')) setTimeout(resetWriteForm, 0);
+    });
 
     // ── 조회
-    $('#iqLookupBtn').onclick = async () => {
+    $('#iqLookupForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAllErrors(panes.lookup);
+      const idEl = $('#iqLkId'), pwEl = $('#iqLkPw');
+      const id = parseInt(idEl.value.replace(/[^0-9]/g, ''), 10);
+      const pw = pwEl.value;
+      if (!id || id < 1) return failOn(idEl, t('iq_err_id'));
+      if (!pw)           return failOn(pwEl, t('iq_err_lkpw'));
       if (!useSupabase) return iemToast('Supabase 미설정', 'err');
-      const id = parseInt($('#iqLkId').value, 10);
-      const pw = $('#iqLkPw').value;
-      if (!id || id < 1) return iemToast('문의 번호를 입력해 주세요', 'err');
-      if (!pw)           return iemToast('비밀번호를 입력해 주세요', 'err');
-      const btn = $('#iqLookupBtn'); btn.disabled = true;
+      const btn = $('#iqLookupBtn'); setBusy(btn, true);
       try {
         const { data, error } = await supabase.rpc('verify_inquiry', { p_id: id, p_edit_pw: pw });
         if (error) throw error;
         if (!data || data.length === 0) {
-          return iemToast('문의 번호 또는 비밀번호가 일치하지 않습니다', 'err');
+          return failOn(pwEl, t('iq_err_mismatch'));
         }
         const row = data[0];
         $('#iqEdTitle').value   = row.title || '';
         $('#iqEdBody').value    = row.body || '';
         $('#iqEdContact').value = row.contact || '';
         $('#iqEdMeta').textContent =
-          `등록 ${formatDate(row.created_at)}` +
+          `#${row.id} · 등록 ${formatDate(row.created_at)}` +
           (row.updated_at && row.updated_at !== row.created_at ? ` · 수정 ${formatDate(row.updated_at)}` : '') +
           ` · ${row.is_read ? '관리자 확인됨' : '관리자 미확인'}`;
         $('#iqEditForm').dataset.id = String(row.id);
         $('#iqEditForm').dataset.pw = pw;
         $('#iqLookupForm').classList.add('hidden');
         $('#iqEditForm').classList.remove('hidden');
+        panel.scrollTop = 0;
       } catch (err) {
         iemToast('조회 실패: ' + (err.message || err), 'err');
       } finally {
-        btn.disabled = false;
+        setBusy(btn, false);
       }
-    };
+    });
+    // 숫자 외 문자(#, 공백 등)는 자동 제거
+    $('#iqLkId').addEventListener('input', (e) => {
+      const v = e.target.value.replace(/[^0-9]/g, '');
+      if (v !== e.target.value) e.target.value = v;
+    });
 
     // ── 본인 수정 저장
     $('#iqEdSave').onclick = async () => {
       const id = parseInt($('#iqEditForm').dataset.id, 10);
       const pw = $('#iqEditForm').dataset.pw;
       if (!id || !pw) return;
+      clearAllErrors(panes.lookup);
       const title   = $('#iqEdTitle').value.trim();
       const body    = $('#iqEdBody').value.trim();
       const contact = $('#iqEdContact').value.trim();
-      if (!title || !body) return iemToast('제목·내용 모두 입력해 주세요', 'err');
-      const btn = $('#iqEdSave'); btn.disabled = true;
+      if (!title) return failOn($('#iqEdTitle'), t('iq_err_title'));
+      if (!body)  return failOn($('#iqEdBody'), t('iq_err_body'));
+      const btn = $('#iqEdSave'); setBusy(btn, true);
       try {
         const { data, error } = await supabase.rpc('update_inquiry_by_user', {
           p_id: id, p_edit_pw: pw,
@@ -2297,7 +2655,7 @@
       } catch (err) {
         iemToast('수정 실패: ' + (err.message || err), 'err');
       } finally {
-        btn.disabled = false;
+        setBusy(btn, false);
       }
     };
 
@@ -2316,6 +2674,7 @@
         if (!data) return iemToast('삭제 권한 없음', 'err');
         iemToast('삭제 완료');
         resetLookupForm();
+        loadInquiryBoard();
       } catch (err) {
         iemToast('삭제 실패: ' + (err.message || err), 'err');
       } finally {
