@@ -422,7 +422,7 @@
   .iq-board-row {
     width: 100%;
     display: grid;
-    grid-template-columns: 60px 1fr auto auto;
+    grid-template-columns: 60px 1fr auto;
     align-items: center;
     gap: 18px;
     padding: 16px 6px;
@@ -2112,7 +2112,6 @@
             <span class="iq-board-num">#${row.id}</span>
             <span class="iq-board-label">${escape(t('iq_locked'))}</span>
             <span class="iq-board-date">${formatDate(row.created_at)}</span>
-            <span class="iq-board-status ${row.is_read ? 'on' : ''}">${escape(t(row.is_read ? 'iq_status_read' : 'iq_status_pending'))}</span>
           </button>
         </li>`).join('');
     } catch (err) {
@@ -2796,8 +2795,7 @@
         $('#iqEdContact').value = row.contact || '';
         $('#iqEdMeta').textContent =
           `#${row.id} · 등록 ${formatDate(row.created_at)}` +
-          (row.updated_at && row.updated_at !== row.created_at ? ` · 수정 ${formatDate(row.updated_at)}` : '') +
-          ` · ${row.is_read ? '관리자 확인됨' : '관리자 미확인'}`;
+          (row.updated_at && row.updated_at !== row.created_at ? ` · 수정 ${formatDate(row.updated_at)}` : '');
         $('#iqEditForm').dataset.id = String(row.id);
         $('#iqEditForm').dataset.pw = pw;
         $('#iqLookupForm').classList.add('hidden');
