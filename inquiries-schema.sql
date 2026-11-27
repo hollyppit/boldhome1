@@ -17,9 +17,11 @@ create table if not exists app_secrets (
 alter table app_secrets enable row level security;
 -- 정책 없음 → anon/authenticated 모두 직접 접근 불가
 
--- 초기 admin 비밀번호 'bold2016' 등록 (이미 있으면 skip)
+-- 초기 admin 비밀번호 등록 (이미 있으면 skip).
+-- ⚠️ 아래 'CHANGE-ME'를 직접 정한 비밀번호로 바꿔서 실행하세요. 이 파일을 커밋할 때는 실제 비밀번호를 넣지 마세요.
+--    운영 중 변경은 admin.html 사이드바의 "관리자 비밀번호 변경"을 사용합니다.
 insert into app_secrets (key, value_hash)
-values ('admin_pw', crypt('bold2016', gen_salt('bf')))
+values ('admin_pw', crypt('CHANGE-ME', gen_salt('bf')))
 on conflict (key) do nothing;
 
 -- ─────────────────────────────────────────────────────────────────────
@@ -256,3 +258,10 @@ grant execute on function list_inquiries_public()                            to 
 grant execute on function mark_inquiry_read(text, bigint, boolean)           to anon, authenticated;
 grant execute on function delete_inquiry(text, bigint)                       to anon, authenticated;
 grant execute on function change_admin_pw(text, text)                        to anon, authenticated;
+
+-- 12) [관리자] 비밀번호 확인 (로그인 시 사용, true/false만 반환)
+create or replace function check_admin_pw(p_pw text) returns boolean
+language sql security definer set search_path = public, extensions
+as $$ select _check_admin_pw(p_pw); $$;
+revoke all on function check_admin_pw(text) from public;
+grant execute on function check_admin_pw(text) to anon, authenticated;

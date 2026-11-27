@@ -211,8 +211,7 @@
     <div class="brand">BOLD<small>ADMIN</small></div>
     <p class="sub">사이트 콘텐츠를 관리합니다.</p>
     <label>비밀번호</label>
-    <input type="password" id="loginPassword" placeholder="••••••••" />
-    <p style="margin-top:6px; font-size:11px; color:var(--muted);">💡 힌트: bold 와이파이 비번과 동일</p>
+    <input type="password" id="loginPassword" placeholder="••••••••" autocomplete="current-password" />
     <div style="display:flex; gap:8px; margin-top:16px;">
       <button class="btn btn-primary" id="btnLogin" style="flex:1;">로그인</button>
     </div>
@@ -246,6 +245,7 @@
         <span style="color:var(--line)">·</span>
         <a href="#" id="btnLogout" style="color:var(--accent);">로그아웃</a>
       </div>
+      <a href="#" id="btnChangePw" style="display:block; margin-top:8px; color:var(--muted);">🔑 관리자 비밀번호 변경</a>
     </div>
   </aside>
 
@@ -721,15 +721,18 @@ function setColorRow(textId, value) {
 }
 
 // ================== 로그인 (비밀번호-only) ==================
-const ADMIN_PW = 'bold2016';
+// 관리자 비밀번호는 코드에 두지 않음 — 서버(check_admin_pw RPC, bcrypt)에서 검증.
+// 문의 RPC 호출에 필요하므로 로그인한 탭의 sessionStorage에만 보관 (탭을 닫으면 사라짐)
 const AUTH_KEY = 'bold_admin_authed';
+const PW_KEY = 'bold_admin_pw';
+const getAdminPw = () => sessionStorage.getItem(PW_KEY) || '';
 
 async function checkAuth() {
   if (!configured) {
     alert('Supabase URL / Anon Key가 설정되지 않았습니다.\nadmin.html 상단의 SUPABASE_URL, SUPABASE_ANON_KEY를 먼저 입력해 주세요.');
     return false;
   }
-  return sessionStorage.getItem(AUTH_KEY) === '1';
+  return sessionStorage.getItem(AUTH_KEY) === '1' && !!getAdminPw();
 }
 async function showApp() {
   $('#loginShell').classList.add('hidden');
@@ -746,8 +749,13 @@ function showLogin() {
 $('#btnLogin').onclick = async () => {
   if (!configured) { toast('Supabase 설정 필요', 'err'); return; }
   const password = $('#loginPassword').value;
-  if (password !== ADMIN_PW) return toast('비밀번호가 틀렸습니다', 'err');
+  if (!password) return toast('비밀번호를 입력해 주세요', 'err');
+  const { data: ok, error } = await supabase.rpc('check_admin_pw', { p_pw: password });
+  if (error) return toast('확인 실패: ' + error.message, 'err');
+  if (!ok) return toast('비밀번호가 틀렸습니다', 'err');
   sessionStorage.setItem(AUTH_KEY, '1');
+  sessionStorage.setItem(PW_KEY, password);
+  $('#loginPassword').value = '';
   toast('로그인 완료');
   await showApp();
 };
@@ -757,7 +765,21 @@ $('#loginPassword').addEventListener('keydown', e => {
 $('#btnLogout').onclick = (e) => {
   e.preventDefault();
   sessionStorage.removeItem(AUTH_KEY);
+  sessionStorage.removeItem(PW_KEY);
   showLogin();
+};
+$('#btnChangePw').onclick = async (e) => {
+  e.preventDefault();
+  const oldPw = prompt('현재 관리자 비밀번호');
+  if (!oldPw) return;
+  const newPw = prompt('새 비밀번호 (6자 이상)');
+  if (!newPw) return;
+  if (newPw.length < 6) return toast('새 비밀번호는 6자 이상이어야 합니다', 'err');
+  if (prompt('새 비밀번호 확인 (한 번 더 입력)') !== newPw) return toast('새 비밀번호가 서로 다릅니다', 'err');
+  const { error } = await supabase.rpc('change_admin_pw', { p_old_pw: oldPw, p_new_pw: newPw });
+  if (error) return toast('변경 실패: ' + error.message, 'err');
+  sessionStorage.setItem(PW_KEY, newPw);
+  toast('관리자 비밀번호가 변경되었습니다');
 };
 
 // ================== 탭 전환 ==================
@@ -1362,7 +1384,7 @@ async function loadInquiries() {
   const list = $('#inquiryList');
   list.innerHTML = `<div style="padding:28px 22px; color:var(--muted); font-size:13px; text-align:center;">불러오는 중…</div>`;
   try {
-    const { data, error } = await supabase.rpc('list_inquiries', { p_admin_pw: ADMIN_PW });
+    const { data, error } = await supabase.rpc('list_inquiries', { p_admin_pw: getAdminPw() });
     if (error) throw error;
     INQUIRIES_CACHE = data || [];
     renderInquiries();
@@ -1464,7 +1486,7 @@ function renderInquiryRow(row) {
 async function markInquiryRead(id, isRead, silent=false) {
   try {
     const { error } = await supabase.rpc('mark_inquiry_read', {
-      p_admin_pw: ADMIN_PW, p_id: id, p_is_read: isRead
+      p_admin_pw: getAdminPw(), p_id: id, p_is_read: isRead
     });
     if (error) throw error;
     const row = INQUIRIES_CACHE.find(r => r.id === id);
@@ -1479,7 +1501,7 @@ async function markInquiryRead(id, isRead, silent=false) {
 async function deleteInquiry(id) {
   try {
     const { error } = await supabase.rpc('delete_inquiry', {
-      p_admin_pw: ADMIN_PW, p_id: id
+      p_admin_pw: getAdminPw(), p_id: id
     });
     if (error) throw error;
     INQUIRIES_CACHE = INQUIRIES_CACHE.filter(r => r.id !== id);

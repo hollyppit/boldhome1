@@ -2058,7 +2058,7 @@
   function escapeHTML(s){ return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
 
   // ================== 관리자 상수 (TDZ 방지를 위해 실행 블록보다 위) ==================
-  const ADMIN_PW = 'bold2016';
+  // 관리자 비밀번호는 코드에 두지 않고 서버(check_admin_pw RPC, bcrypt)에서만 검증
   const AUTH_KEY = 'bold_admin_authed';
   const STORAGE_BUCKET = 'bold-media';
 
@@ -2215,11 +2215,14 @@
     });
   }
 
-  function enterAdminMode() {
+  async function enterAdminMode() {
     if (sessionStorage.getItem(AUTH_KEY) !== '1') {
-      const pw = prompt('관리자 비밀번호를 입력하세요\n(힌트: bold 와이파이 비번과 동일)');
-      if (pw === null) return;
-      if (pw !== ADMIN_PW) return alert('비밀번호가 틀렸습니다');
+      const pw = prompt('관리자 비밀번호를 입력하세요');
+      if (pw === null || pw === '') return;
+      if (!useSupabase) return alert('Supabase 미설정');
+      const { data: ok, error } = await supabase.rpc('check_admin_pw', { p_pw: pw });
+      if (error) return alert('확인 실패: ' + error.message);
+      if (!ok) return alert('비밀번호가 틀렸습니다');
       sessionStorage.setItem(AUTH_KEY, '1');
     }
     // 샘플 모드면 먼저 DB 설치 제안
