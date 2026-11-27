@@ -734,6 +734,76 @@
     font-family:var(--display); font-size:14px; letter-spacing:.1em;
   }
   .iq-pane .hidden { display:none; }
+
+  /* 대표 연락처 (CONTACT 섹션) */
+  .rep-contact {
+    max-width: 760px; margin: 0 auto 40px;
+    display:flex; align-items:center; justify-content:center; gap: 18px 40px; flex-wrap:wrap;
+    padding: 26px 28px; border: 1px solid rgba(255,255,255,.25); border-radius: 10px;
+    background: rgba(255,255,255,.04);
+  }
+  .rep-contact-name { font-family: var(--sans); font-size: 22px; font-weight:700; letter-spacing:.04em; }
+  .rep-contact-name small { display:block; font-family:var(--display); font-size:11px; font-weight:500; letter-spacing:.3em; opacity:.6; margin-bottom:4px; }
+  .rep-contact-links { display:flex; flex-direction:column; gap:10px; align-items:flex-start; }
+  .rep-link {
+    display:inline-flex; align-items:center; gap:10px;
+    font-family: var(--display); font-size: clamp(17px, 2vw, 22px); font-weight:700; letter-spacing:.03em;
+    padding: 4px 0; border-bottom: 1px solid transparent; transition: .2s;
+  }
+  .rep-link:hover { color: var(--accent); border-bottom-color: var(--accent); }
+  .rep-link svg { width: 20px; height: 20px; flex:none; opacity:.8; }
+  @media (max-width: 600px) {
+    .rep-contact { flex-direction:column; align-items:stretch; padding: 20px 18px; gap: 14px; text-align:left; }
+    .rep-contact-links { gap: 8px; }
+    .rep-link { width:100%; padding: 12px 14px; border: 1px solid rgba(255,255,255,.25); border-radius: 8px; font-size: 17px; }
+  }
+
+  /* 비밀 문의 게시판 헤더 + 관리자 버튼 */
+  .iq-board-head { display:flex; align-items:center; justify-content:center; gap: 14px; flex-wrap:wrap; margin-bottom: 8px; }
+  .iq-board-head .iq-board-title { margin: 0; }
+  .iq-admin-btn {
+    font-family: var(--display); font-size: 11px; letter-spacing: .12em; color:#fff;
+    padding: 8px 14px; min-height: 36px; border: 1px solid rgba(255,255,255,.35); border-radius: 999px;
+    transition: .2s;
+  }
+  .iq-admin-btn:hover { background:#fff; color: var(--fg); }
+
+  /* 관리자 문의 목록 */
+  #iqaResult.hidden { display:none; }
+  .iqa-bar { display:flex; align-items:center; justify-content:space-between; gap:10px; padding: 4px 0 12px; font-size: 13px; color: var(--muted); }
+  .iqa-list { list-style:none; margin:0 0 18px; padding:0; border-top:1px solid #e3e5eb; }
+  .iqa-item { border-bottom:1px solid #e3e5eb; }
+  .iqa-item summary {
+    display:grid; grid-template-columns: auto 1fr auto; gap: 10px; align-items:center;
+    padding: 14px 4px; cursor:pointer; list-style:none;
+  }
+  .iqa-item summary::-webkit-details-marker { display:none; }
+  .iqa-item.unread .iqa-title { font-weight:700; }
+  .iqa-item.unread .iqa-no::before { content:''; display:inline-block; width:7px; height:7px; border-radius:50%; background: var(--accent); margin-right:6px; vertical-align:middle; }
+  .iqa-no { font-family: var(--display); font-size:12px; color: var(--muted); white-space:nowrap; }
+  .iqa-title { font-size:14px; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+  .iqa-date { font-size:11px; color: var(--muted); white-space:nowrap; }
+  .iqa-body { padding: 4px 4px 12px; font-size:14px; line-height:1.7; white-space:normal; word-break:break-word; }
+  .iqa-contact { padding: 10px 12px; background:#f7f8fb; border-radius:6px; font-size:13px; margin: 0 4px 10px; word-break:break-all; }
+  .iqa-contact b { color: var(--muted); font-weight:700; margin-right:6px; }
+  .iqa-actions { display:flex; justify-content:flex-end; padding: 0 4px 14px; }
+  @media (max-width: 600px) {
+    .iqa-item summary { grid-template-columns: auto 1fr; }
+    .iqa-date { grid-column: 2; }
+  }
+
+  /* 푸터 사업자 정보 */
+  .biz-info {
+    font-style: normal; font-family: var(--sans); letter-spacing: .02em;
+    font-size: 12px; line-height: 1.8; color: var(--muted);
+    display:flex; flex-wrap:wrap; gap: 2px 18px;
+    padding: 22px 0; border-bottom: 1px solid rgba(0,0,0,.1);
+  }
+  .biz-info b { font-weight:700; color: var(--fg); margin-right: 4px; }
+  .biz-info a { text-decoration: underline; text-underline-offset: 2px; }
+  @media (max-width: 600px) {
+    .biz-info { flex-direction: column; gap: 4px; }
+  }
   .iq-form { display:flex; flex-direction:column; gap:14px; }
   .iq-form.hidden { display:none; }
   .iq-spacer { flex:1; }
@@ -940,6 +1010,14 @@
       </ul>
     </div>
   </div>
+  <address class="biz-info" aria-label="사업자 정보">
+    <span><b data-i18n="biz_name_label">상호</b> <span data-i18n="biz_name">볼드 (Bold)</span></span>
+    <span><b data-i18n="biz_ceo_label">대표</b> <span data-i18n="biz_ceo">배정민</span></span>
+    <span><b data-i18n="biz_reg_label">사업자등록번호</b> 402-24-78001</span>
+    <span class="biz-wide"><b data-i18n="biz_addr_label">주소</b> <span data-i18n="biz_addr">전북특별자치도 전주시 완산구 현무1길 31-7 (경원동3가, BOLD)</span></span>
+    <span><b data-i18n="biz_tel_label">전화</b> <a href="tel:01096470863">010-9647-0863</a></span>
+    <span><b data-i18n="biz_email_label">이메일</b> <a href="mailto:boldboy620@gmail.com">boldboy620@gmail.com</a></span>
+  </address>
   <div class="footer-bottom">
     <span id="footerCopyright">COPYRIGHT (c) BOLD ALL RIGHTS RESERVED.</span>
     <span data-i18n="footer_designed">DESIGNED WITH CARE</span>
@@ -1027,13 +1105,72 @@
   </div>
 </div>
 
+<!-- 관리자 문의 확인 모달 -->
+<div class="iq-backdrop" id="iqaBackdrop" role="dialog" aria-modal="true" aria-labelledby="iqaTitle">
+  <div class="iq-panel">
+    <div class="iq-tabs">
+      <div class="iq-tab active" id="iqaTitle" data-i18n="iqa_title">관리자 문의 확인</div>
+      <button class="iq-close" type="button" id="iqaClose" aria-label="close">✕</button>
+    </div>
+    <div class="iq-pane">
+      <form id="iqaForm" class="iq-form" novalidate>
+        <p class="iq-help" data-i18n="iqa_help">관리자 비밀번호를 입력하면 등록된 모든 문의의 제목·내용·연락처를 확인할 수 있어요.</p>
+        <div class="iq-field req"><label for="iqaPw" data-i18n="iqa_pw">관리자 비밀번호</label>
+          <div class="iq-pw-wrap"><input id="iqaPw" name="admin-password" type="password" required autocomplete="current-password" enterkeyhint="go" /><button type="button" class="iq-pw-toggle" data-pw-toggle="iqaPw" data-i18n="iq_pw_show">보기</button></div>
+        </div>
+        <div class="iq-actions">
+          <button class="iq-btn" type="button" id="iqaCancel" data-i18n="iq_close">닫기</button>
+          <div class="iq-spacer"></div>
+          <button class="iq-btn iq-btn-primary" type="submit" id="iqaSubmit" data-i18n="iqa_open">확인</button>
+        </div>
+      </form>
+      <div id="iqaResult" class="hidden">
+        <div class="iqa-bar"><span id="iqaCount"></span><button type="button" class="iq-btn" id="iqaLock" data-i18n="iqa_lock">잠그기</button></div>
+        <ul class="iqa-list" id="iqaList"></ul>
+      </div>
+    </div>
+  </div>
+</div>
+
 <script type="module">
   // ================== 다국어(i18n) ==================
   const LANG_KEY = 'bold_lang';
   let CURRENT_LANG = (localStorage.getItem(LANG_KEY) === 'en') ? 'en' : 'ko';
 
+  // 대표 연락처 · 사업자등록 정보 (사업자등록증 기준)
+  const BIZ = {
+    tel: '010-9647-0863',
+    email: 'boldboy620@gmail.com',
+    regNo: '402-24-78001',
+  };
+
   const I18N = {
     ko: {
+      rep_label: '대표',
+      rep_name: '배정민',
+      iq_admin_btn: '관리자 확인하기',
+      iqa_title: '관리자 문의 확인',
+      iqa_help: '관리자 비밀번호를 입력하면 등록된 모든 문의의 제목·내용·연락처를 확인할 수 있어요.',
+      iqa_pw: '관리자 비밀번호',
+      iqa_open: '확인',
+      iqa_err_pw: '관리자 비밀번호를 입력해 주세요',
+      iqa_err_wrong: '관리자 비밀번호가 올바르지 않습니다',
+      iqa_empty: '등록된 문의가 없습니다.',
+      iqa_contact: '연락처',
+      iqa_none: '(없음)',
+      iqa_mark_read: '확인 처리',
+      iqa_mark_unread: '미확인으로',
+      iqa_lock: '잠그기',
+      iqa_count: '전체 {n}건 · 미확인 {u}건',
+      biz_name_label: '상호',
+      biz_name: '볼드 (Bold)',
+      biz_ceo_label: '대표',
+      biz_ceo: '배정민',
+      biz_reg_label: '사업자등록번호',
+      biz_addr_label: '주소',
+      biz_addr: '전북특별자치도 전주시 완산구 현무1길 31-7 (경원동3가, BOLD)',
+      biz_tel_label: '전화',
+      biz_email_label: '이메일',
       lang_toggle: '🌐 ENGLISH',
       admin: '관리자',
       admin_exit: '관리자 종료',
@@ -1125,6 +1262,31 @@
       iq_status_read: '관리자 확인',
     },
     en: {
+      rep_label: 'CEO',
+      rep_name: 'Bae Jeongmin',
+      iq_admin_btn: 'Admin view',
+      iqa_title: 'Admin · All inquiries',
+      iqa_help: 'Enter the admin password to see the title, message and contact of every inquiry.',
+      iqa_pw: 'Admin password',
+      iqa_open: 'Open',
+      iqa_err_pw: 'Please enter the admin password',
+      iqa_err_wrong: 'Incorrect admin password',
+      iqa_empty: 'No inquiries yet.',
+      iqa_contact: 'Contact',
+      iqa_none: '(none)',
+      iqa_mark_read: 'Mark reviewed',
+      iqa_mark_unread: 'Mark unread',
+      iqa_lock: 'Lock',
+      iqa_count: '{n} total · {u} unread',
+      biz_name_label: 'Company',
+      biz_name: 'BOLD',
+      biz_ceo_label: 'CEO',
+      biz_ceo: 'Bae Jeongmin',
+      biz_reg_label: 'Business Reg. No.',
+      biz_addr_label: 'Address',
+      biz_addr: '31-7 Hyeonmu 1-gil, Wansan-gu, Jeonju-si, Jeonbuk State, Korea',
+      biz_tel_label: 'Tel',
+      biz_email_label: 'Email',
       lang_toggle: '🌐 한국어',
       admin: 'ADMIN',
       admin_exit: 'EXIT ADMIN',
@@ -1781,9 +1943,26 @@
         const ctaButton = isContact
           ? `<button class="btn-bold reveal" type="button" data-open-inquiry="1">${escape(contactLabel)}</button>`
           : (s.link_url ? `<a class="btn-bold reveal" href="${s.link_url}">${escape(rawLabel || t('get_in_touch'))}</a>` : '');
+        const repBlock = isContact ? `
+          <div class="rep-contact reveal">
+            <div class="rep-contact-name"><small>${escape(t('rep_label'))}</small>${escape(t('rep_name'))}</div>
+            <div class="rep-contact-links">
+              <a class="rep-link" href="tel:${BIZ.tel.replace(/[^0-9+]/g,'')}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a2 2 0 01-2 2A16 16 0 013 6a2 2 0 012-2"/></svg>
+                <span>${escape(BIZ.tel)}</span>
+              </a>
+              <a class="rep-link" href="mailto:${BIZ.email}">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M4 6h16v12H4z"/><path d="M4 6l8 7 8-7"/></svg>
+                <span>${escape(BIZ.email)}</span>
+              </a>
+            </div>
+          </div>` : '';
         const boardBlock = isContact ? `
           <div class="iq-board reveal" data-iq-board="1">
-            <h3 class="iq-board-title">${escape(t('iq_board_title'))}</h3>
+            <div class="iq-board-head">
+              <h3 class="iq-board-title">${escape(t('iq_board_title'))}</h3>
+              <button type="button" class="iq-admin-btn" data-open-iq-admin="1">🔑 ${escape(t('iq_admin_btn'))}</button>
+            </div>
             <p class="iq-board-help">${escape(t('iq_board_help'))}</p>
             <ul class="iq-board-list" id="iqBoardList">
               <li class="iq-board-empty">${escape(t('iq_board_loading'))}</li>
@@ -1798,6 +1977,7 @@
           </div>
           <p class="cta-text reveal">${nl2br(escape(sBody||''))}</p>
           ${videoBlock}
+          ${repBlock}
           ${ctaButton}
           ${boardBlock}
         </section>`;
@@ -2453,23 +2633,23 @@
       input.scrollIntoView({ block: 'center', behavior: 'smooth' });
       return false;
     }
-    backdrop.addEventListener('input', (e) => {
-      if (e.target.matches('input, textarea') && e.target.hasAttribute('aria-invalid')) clearFieldError(e.target);
+    document.addEventListener('input', (e) => {
+      if (e.target.matches('.iq-field input, .iq-field textarea') && e.target.hasAttribute('aria-invalid')) clearFieldError(e.target);
     });
     function clearAllErrors(root) { root.querySelectorAll('[aria-invalid]').forEach(clearFieldError); }
 
     // ── Enter: 다음 칸으로 이동, 마지막 칸이면 제출
-    backdrop.addEventListener('keydown', (e) => {
+    document.addEventListener('keydown', (e) => {
       if (e.key !== 'Enter' || e.isComposing || e.target.tagName !== 'INPUT') return;
       const form = e.target.form;
-      if (!form) return;
+      if (!form || !form.classList.contains('iq-form')) return;
       const fields = [...form.querySelectorAll('input, textarea')].filter(el => el.offsetParent !== null);
       const next = fields[fields.indexOf(e.target) + 1];
       if (next) { e.preventDefault(); next.focus(); }
     });
 
     // ── 비밀번호 보기/숨기기
-    backdrop.addEventListener('click', (e) => {
+    document.addEventListener('click', (e) => {
       const btn = e.target.closest('[data-pw-toggle]');
       if (!btn) return;
       const input = document.getElementById(btn.dataset.pwToggle);
@@ -2687,6 +2867,110 @@
       $('#iqLookupForm').classList.remove('hidden');
       $('#iqEditForm').classList.add('hidden');
     };
+
+    // ================== 관리자 확인하기 ==================
+    // 비밀번호는 서버(list_inquiries RPC)에서 bcrypt로 검증. 브라우저에는 모달이 열려 있는 동안만 메모리에 보관.
+    const aBackdrop = $('#iqaBackdrop');
+    const aPanel = aBackdrop.querySelector('.iq-panel');
+    let adminPw = '';
+    let adminRows = [];
+    function openIqa() {
+      if (aBackdrop.classList.contains('open')) return;
+      lastFocus = document.activeElement;
+      aBackdrop.classList.add('open');
+      lockScroll(true);
+      if (!isTouch) setTimeout(() => $('#iqaPw').focus(), 30);
+    }
+    function lockIqa() {
+      adminPw = ''; adminRows = [];
+      $('#iqaPw').value = '';
+      $('#iqaList').innerHTML = '';
+      $('#iqaResult').classList.add('hidden');
+      $('#iqaForm').classList.remove('hidden');
+      clearAllErrors(aBackdrop);
+      resetPwToggles(aBackdrop);
+    }
+    function closeIqa() {
+      if (!aBackdrop.classList.contains('open')) return;
+      aBackdrop.classList.remove('open');
+      lockScroll(false);
+      lockIqa();
+      lastFocus?.focus?.({ preventScroll: true });
+    }
+    function renderIqa() {
+      const unread = adminRows.filter(r => !r.is_read).length;
+      $('#iqaCount').textContent = t('iqa_count').replace('{n}', adminRows.length).replace('{u}', unread);
+      $('#iqaList').innerHTML = adminRows.length ? adminRows.map(r => `
+        <li class="iqa-item ${r.is_read ? '' : 'unread'}">
+          <details>
+            <summary>
+              <span class="iqa-no">#${r.id}</span>
+              <span class="iqa-title">${escape(r.title || '')}</span>
+              <span class="iqa-date">${formatDate(r.created_at)}</span>
+            </summary>
+            <div class="iqa-body">${nl2br(escape(r.body || ''))}</div>
+            <div class="iqa-contact"><b>${escape(t('iqa_contact'))}</b> ${r.contact ? escape(r.contact) : escape(t('iqa_none'))}</div>
+            <div class="iqa-actions">
+              <button type="button" class="iq-btn" data-iqa-read="${r.id}" data-to="${r.is_read ? '0' : '1'}">${escape(t(r.is_read ? 'iqa_mark_unread' : 'iqa_mark_read'))}</button>
+            </div>
+          </details>
+        </li>`).join('') : `<li class="iq-board-empty">${escape(t('iqa_empty'))}</li>`;
+    }
+    document.body.addEventListener('click', (e) => {
+      if (e.target.closest('[data-open-iq-admin]')) { e.preventDefault(); openIqa(); }
+    });
+    $('#iqaClose').onclick = closeIqa;
+    $('#iqaCancel').onclick = closeIqa;
+    $('#iqaLock').onclick = lockIqa;
+    aBackdrop.addEventListener('click', (e) => { if (e.target === aBackdrop) closeIqa(); });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && aBackdrop.classList.contains('open')) closeIqa();
+    });
+    $('#iqaForm').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      clearAllErrors(aBackdrop);
+      const pwEl = $('#iqaPw');
+      const pw = pwEl.value;
+      if (!pw) return failOn(pwEl, t('iqa_err_pw'));
+      if (!useSupabase) return iemToast('Supabase 미설정', 'err');
+      const btn = $('#iqaSubmit'); setBusy(btn, true);
+      try {
+        const { data, error } = await supabase.rpc('list_inquiries', { p_admin_pw: pw });
+        if (error) {
+          if (/비밀번호|password/i.test(error.message || '')) return failOn(pwEl, t('iqa_err_wrong'));
+          throw error;
+        }
+        adminPw = pw; adminRows = data || [];
+        pwEl.value = '';
+        $('#iqaForm').classList.add('hidden');
+        $('#iqaResult').classList.remove('hidden');
+        renderIqa();
+        aPanel.scrollTop = 0;
+      } catch (err) {
+        iemToast('조회 실패: ' + (err.message || err), 'err');
+      } finally {
+        setBusy(btn, false);
+      }
+    });
+    $('#iqaList').addEventListener('click', async (e) => {
+      const b = e.target.closest('[data-iqa-read]');
+      if (!b || !adminPw) return;
+      const id = parseInt(b.dataset.iqaRead, 10);
+      const to = b.dataset.to === '1';
+      b.disabled = true;
+      try {
+        const { error } = await supabase.rpc('mark_inquiry_read', { p_admin_pw: adminPw, p_id: id, p_is_read: to });
+        if (error) throw error;
+        const row = adminRows.find(r => r.id === id); if (row) row.is_read = to;
+        renderIqa();
+        // 방금 처리한 글은 펼친 상태 유지
+        $('#iqaList').querySelector(`[data-iqa-read="${id}"]`)?.closest('details')?.setAttribute('open', '');
+        loadInquiryBoard();
+      } catch (err) {
+        iemToast('처리 실패: ' + (err.message || err), 'err');
+        b.disabled = false;
+      }
+    });
   }
 
   function formatDate(s) {
